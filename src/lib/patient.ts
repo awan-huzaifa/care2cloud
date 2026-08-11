@@ -34,6 +34,17 @@ export interface PatientRecord extends PatientInput {
   deleted_at: string | null;
 }
 
+export interface CallLogRecord {
+  id: string;
+  patient_id: string | null;
+  vapi_call_id: string | null;
+  phone_number: string | null;
+  ended_reason: string | null;
+  transcript: string | null;
+  summary: string | null;
+  created_at: string;
+}
+
 const NAME_RE = /^[A-Za-z'-]{1,50}$/;
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 const ZIP_RE = /^\d{5}(-\d{4})?$/;

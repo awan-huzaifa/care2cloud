@@ -1,11 +1,12 @@
 import Image from "next/image";
 import { supabaseAdmin } from "@/lib/supabase";
+import { PatientsTable } from "./PatientsTable";
 import styles from "./page.module.css";
 
 export const dynamic = "force-dynamic";
 
 async function getDashboardData() {
-  const [{ data: patients }, { count: callCount }] = await Promise.all([
+  const [{ data: patients }, { data: callLogs }] = await Promise.all([
     supabaseAdmin
       .from("patients")
       .select("*")
@@ -13,7 +14,8 @@ async function getDashboardData() {
       .order("created_at", { ascending: false }),
     supabaseAdmin
       .from("call_logs")
-      .select("*", { count: "exact", head: true }),
+      .select("*")
+      .order("created_at", { ascending: false }),
   ]);
 
   const today = new Date().toISOString().slice(0, 10);
@@ -22,25 +24,13 @@ async function getDashboardData() {
 
   return {
     patients: patients ?? [],
-    totalCalls: callCount ?? 0,
+    callLogs: callLogs ?? [],
     registeredToday,
   };
 }
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
-function initials(first: string, last: string) {
-  return `${first[0] ?? ""}${last[0] ?? ""}`.toUpperCase();
-}
-
 export default async function DashboardPage() {
-  const { patients, totalCalls, registeredToday } = await getDashboardData();
+  const { patients, callLogs, registeredToday } = await getDashboardData();
 
   return (
     <main className={styles.page}>
@@ -74,47 +64,11 @@ export default async function DashboardPage() {
         </div>
         <div className={styles.statTile}>
           <span className={styles.statLabel}>Calls logged</span>
-          <span className={styles.statValue}>{totalCalls}</span>
+          <span className={styles.statValue}>{callLogs.length}</span>
         </div>
       </section>
 
-      <section className={styles.tableWrap}>
-        {patients.length === 0 ? (
-          <p className={styles.empty}>No patients registered yet.</p>
-        ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Patient</th>
-                <th>Phone</th>
-                <th>Date of birth</th>
-                <th>Location</th>
-                <th>Registered</th>
-              </tr>
-            </thead>
-            <tbody>
-              {patients.map((p) => (
-                <tr key={p.patient_id}>
-                  <td>
-                    <div className={styles.patientCell}>
-                      <span className={styles.avatar}>
-                        {initials(p.first_name, p.last_name)}
-                      </span>
-                      {p.first_name} {p.last_name}
-                    </div>
-                  </td>
-                  <td className={styles.numeric}>
-                    ({p.phone_number.slice(0, 3)}) {p.phone_number.slice(3, 6)}-{p.phone_number.slice(6)}
-                  </td>
-                  <td className={styles.numeric}>{formatDate(p.date_of_birth)}</td>
-                  <td>{p.city}, {p.state}</td>
-                  <td className={styles.numeric}>{formatDate(p.created_at)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+      <PatientsTable patients={patients} />
     </main>
   );
 }
