@@ -1,3 +1,6 @@
+- Phone number:   +1 (209) 435 8014
+- API base URL: https://care2cloud.vercel.app
+
 # Voice AI Agent — Patient Registration
 
 A voice-based AI agent, reachable via a real phone number, that conversationally
