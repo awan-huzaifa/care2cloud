@@ -175,12 +175,11 @@ surface as structured `{ error }` responses rather than silent failures.
   per the spec (enforced both in `src/lib/patient.ts` and as a DB check
   constraint) — compound names with spaces (e.g. "Mary Jane") are rejected.
   Revisit if real multi-word names need support.
-- No appointment scheduling, multi-language switching, or transcript storage
-  (bonus items) implemented yet.
+- No appointment scheduling, multi-language switching (bonus items) implemented yet.
 
 ## Next steps
 
 - Wire up the finalized Vapi assistant ID and confirm tool names match
   `TOOL_HANDLERS`.
 - Add duplicate-detection prompt logic to the assistant flow.
-- Consider a minimal dashboard UI for browsing registered patients.
+- Consider adding call history.
