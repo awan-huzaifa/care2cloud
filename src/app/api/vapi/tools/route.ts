@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
-import { validatePatientInput } from "@/lib/patient";
-
-
+import { validatePatientInput, normalizePhone } from "@/lib/patient";
 
 if (!process.env.VAPI_TOOLS_SECRET) {
   console.warn(
@@ -14,16 +12,8 @@ if (!process.env.VAPI_TOOLS_SECRET) {
 type ToolArgs = Record<string, unknown>;
 type ToolHandler = (args: ToolArgs) => Promise<string>;
 
-function normalizePhoneArg(raw: unknown): string | null {
-  if (typeof raw !== "string") return null;
-  const digits = raw.replace(/\D/g, "");
-  const stripped = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
-  return /^\d{10}$/.test(stripped) ? stripped : null;
-}
-
-
 const lookupPatientByPhone: ToolHandler = async (args) => {
-  const phone = normalizePhoneArg(args.phone_number);
+  const phone = normalizePhone(args.phone_number);
   if (!phone) {
     return JSON.stringify({ found: false, error: "phone_number was not a valid 10-digit number." });
   }
@@ -65,7 +55,7 @@ const createPatient: ToolHandler = async (args) => {
 // Updates an existing patient, identified by patient_id or phone_number.
 const updatePatient: ToolHandler = async (args) => {
   const patientId = typeof args.patient_id === "string" ? args.patient_id : null;
-  const phone = normalizePhoneArg(args.phone_number);
+  const phone = normalizePhone(args.phone_number);
   if (!patientId && !phone) {
     return JSON.stringify({ success: false, error: "patient_id or phone_number is required to identify the record." });
   }

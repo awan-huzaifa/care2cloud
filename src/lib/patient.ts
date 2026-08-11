@@ -38,7 +38,7 @@ const NAME_RE = /^[A-Za-z'-]{1,50}$/;
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 const ZIP_RE = /^\d{5}(-\d{4})?$/;
 
-function normalizePhone(raw: unknown): string | null {
+export function normalizePhone(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const digits = raw.replace(/\D/g, "");
   const stripped = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
